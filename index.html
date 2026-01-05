@@ -16,7 +16,7 @@
       padding: 20px;
     }
     h1 { color: #e75480; margin-bottom: 10px; font-size: 24px; }
-    .mode-select { display: flex; gap: 10px; margin-bottom: 15px; flex-wrap: wrap; justify-content: center; }
+    .mode-select { display: flex; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; justify-content: center; }
     .mode-btn {
       padding: 10px 16px; font-size: 13px;
       border: 2px solid #e75480; border-radius: 20px;
@@ -25,14 +25,9 @@
     }
     .mode-btn.active { background: #e75480; color: white; }
     .mode-btn:hover { transform: scale(1.05); }
-    #game-container {
-      background: white; border-radius: 20px; padding: 15px;
-      box-shadow: 0 8px 32px rgba(231, 84, 128, 0.2);
-    }
-    #game-canvas { display: block; cursor: crosshair; }
     .btn-container { 
       display: flex; justify-content: center; gap: 10px;
-      margin-top: 15px; flex-wrap: wrap;
+      margin-bottom: 15px; flex-wrap: wrap;
     }
     .game-btn {
       padding: 12px 24px; font-size: 16px; border-radius: 25px;
@@ -43,6 +38,11 @@
     .btn-reset { background: #f5576c; }
     .game-btn:hover { transform: scale(1.05); opacity: 0.9; }
     .hidden { display: none !important; }
+    #game-container {
+      background: white; border-radius: 20px; padding: 15px;
+      box-shadow: 0 8px 32px rgba(231, 84, 128, 0.2);
+    }
+    #game-canvas { display: block; cursor: crosshair; }
     .info { margin-top: 10px; color: #666; font-size: 14px; text-align: center; }
   </style>
 </head>
@@ -54,13 +54,13 @@
     <button class="mode-btn" id="normalModeBtn" onclick="setMode('normal')">👀 通常モード</button>
   </div>
   
-  <div id="game-container">
-    <canvas id="game-canvas" width="450" height="550"></canvas>
-  </div>
-  
   <div class="btn-container">
     <button class="game-btn btn-start" id="startBtn" onclick="startGame()">🎍 ゲームスタート！</button>
     <button class="game-btn btn-reset hidden" id="resetBtn" onclick="resetGame()">🔄 もう一度</button>
+  </div>
+  
+  <div id="game-container">
+    <canvas id="game-canvas" width="450" height="550"></canvas>
   </div>
   
   <div class="info" id="info">パーツを順番に配置してちいかわを完成させよう！</div>
@@ -165,7 +165,6 @@
     }
 
     function drawPlacingScreen() {
-      // ガイドの円
       ctx.strokeStyle = '#ffc0cb';
       ctx.lineWidth = 2;
       ctx.setLineDash([5, 5]);
@@ -174,12 +173,10 @@
       ctx.stroke();
       ctx.setLineDash([]);
       
-      // 通常モードなら配置済みパーツを表示
       if (gameMode === 'normal') {
         drawPlacedParts();
       }
       
-      // 現在配置中のパーツ（マウスについてくる）
       if (currentPart && images[currentPart.name]) {
         const img = images[currentPart.name];
         const w = img.naturalWidth * currentPart.scale;
@@ -231,6 +228,7 @@
       placedParts = [];
       
       document.getElementById('startBtn').classList.add('hidden');
+      document.getElementById('resetBtn').classList.remove('hidden');
       
       const current = partsOrder[currentPartIndex];
       currentPart = { name: current.name, label: current.label, scale: current.scale };
@@ -251,11 +249,9 @@
         
         if (currentPartIndex >= partsOrder.length) {
           gamePhase = 'complete';
-          document.getElementById('resetBtn').classList.remove('hidden');
           currentPart = null;
           document.getElementById('info').textContent = 'ちいかわが完成しました！';
         } else {
-          // 次のパーツへ自動で進む
           const current = partsOrder[currentPartIndex];
           currentPart = { name: current.name, label: current.label, scale: current.scale };
         }
